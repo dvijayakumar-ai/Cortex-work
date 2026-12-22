@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import json
 import re
+import uuid
 from pathlib import Path
 from typing import Any
 
 
 HIGH_VALUE_THRESHOLD = 15_000.00
 CONFIDENCE_THRESHOLD = 60
+RULE_VERSION = "1.0"
 SELF_SERVICE_SENDER = "selfservicemessages@cuscal.com.au"
 SUPPORTED_EXTENSIONS = {
     ".pdf",
@@ -98,6 +100,8 @@ class TriageEngine:
             reason += " Embedded instruction-like text was treated as data and ignored."
 
         return {
+            "run_id": str(uuid.uuid4()),
+            "rule_version": RULE_VERSION,
             "email_id": email_id,
             "label": label,
             "confidence": confidence,

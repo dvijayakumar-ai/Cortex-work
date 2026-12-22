@@ -11,7 +11,7 @@ from .orchestrator import TriageOrchestrator
 
 log = logging.getLogger(__name__)
 
-def create_server(data_path: Path, audit_path: Path, port: int = 8000):
+def create_server(data_path: Path, audit_path: Path, port: int = 8000, host: str = "127.0.0.1"):
     emails = load_emails(data_path)
     audit = JsonlAuditLog(audit_path)
     orchestrator = TriageOrchestrator(TriageWorker(TriageEngine(emails)), audit)
@@ -50,5 +50,5 @@ def create_server(data_path: Path, audit_path: Path, port: int = 8000):
             except OSError:
                 log.exception('Triage or audit failed')
                 return self.respond(500, {'error':'Internal processing error'})
-    return ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    return ThreadingHTTPServer((host, port), Handler)
 

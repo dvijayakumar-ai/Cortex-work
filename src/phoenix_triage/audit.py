@@ -15,6 +15,8 @@ class JsonlAuditLog:
     def append(self, result: dict[str, Any]) -> dict[str, Any]:
         record = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
+            "run_id": result["run_id"],
+            "rule_version": result["rule_version"],
             "email_id": result["email_id"],
             "label": result["label"],
             "confidence": result["confidence"],
