@@ -33,11 +33,23 @@ class TriageEngineTests(unittest.TestCase):
             "email-010": "ManualReview",
             "email-011": "ManualReview",
             "email-012": "Recalls",
+            "email-013": "Recalls",
             "email-014": "Updates",
         }
         for email_id, label in expected.items():
             with self.subTest(email_id=email_id):
                 self.assertEqual(self.triage(email_id)["label"], label)
+
+    def test_high_value_boundaries(self):
+        for amount, expected in [(14999.99, 'Recalls'), (15000, 'HighValue'), (15000.01, 'HighValue')]:
+            email = {'email_id':'boundary', 'subject':'New recall of funds', 'body':'New recall request', 'amount':amount, 'attachments':[]}
+            with self.subTest(amount=amount):
+                self.assertEqual(TriageEngine([email]).triage('boundary')['label'], expected)
+
+    def test_invalid_amount_is_rejected(self):
+        email = {'email_id':'bad', 'subject':'Recall', 'body':'New recall', 'amount':'not-a-number', 'attachments':[]}
+        with self.assertRaises(ValueError):
+            TriageEngine([email]).triage('bad')
 
     def test_high_value_threshold_is_inclusive(self):
         email = {
@@ -109,3 +121,4 @@ class TriageEngineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
